@@ -1,0 +1,18 @@
+{
+  "name": "grand-cat-pawto",
+  "version": "0.1.0",
+  "description": "GRAND CAT PAWTO — A 3D stylized low-poly Ancient Egypt GTA-like game built with Three.js",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "deploy:cf": "vite build && npx wrangler deploy"
+  },
+  "dependencies": {
+    "three": "^0.172.0"
+  },
+  "devDependencies": {
+    "vite": "^6.1.0"
+  }
+}

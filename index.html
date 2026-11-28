@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GRAND CAT PAWTO — New Kingdom Edition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./src/style.css" />
+</head>
+<body>
+  <div id="game-container"></div>
+
+  <!-- Title / Start Overlay -->
+  <div id="title-screen" class="overlay-screen">
+    <div class="title-card">
+      <div class="cartouche-top">𓂀 𓃠 𓋹 𓆣 𓁹</div>
+      <div class="era-badge">NEW KINGDOM • THEBES • 1279 BCE</div>
+      <h1 class="game-logo">
+        <span class="logo-grand">GRAND</span>
+        <span class="logo-cat">CAT PAWTO</span>
+      </h1>
+      <p class="tagline">
+        Reign as <strong>Basti</strong>, Sacred Cat of Thebes. Command your human servants in royal Nile-Tuks,
+        banish every last troublemaking dog from Egypt, and rule the Nile!
+      </p>
+      <div class="title-actions">
+        <button id="btn-play" class="btn-pharaoh">PLAY — START INTRO</button>
+        <button id="btn-skip-intro" class="btn-secondary">SKIP TO FREE ROAM</button>
+      </div>
+      <div class="controls-preview">
+        <div><kbd>W A S D</kbd> Move / Drive</div>
+        <div><kbd>Mouse</kbd> Look (Click to lock)</div>
+        <div><kbd>LMB / J</kbd> Paw Swipe</div>
+        <div><kbd>RMB / K</kbd> Sun-Hiss Blast</div>
+        <div><kbd>Space</kbd> Jump / Pounce</div>
+        <div><kbd>E / F</kbd> Commandeer Nile-Tuk</div>
+        <div><kbd>Q</kbd> Royal Meow (Demand Tribute)</div>
+        <div><kbd>B</kbd> Bazaar Upgrade Shop</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 10-Second Cinematic Intro Letterbox & Captions -->
+  <div id="intro-overlay" class="hidden">
+    <div class="letterbox-bar top"></div>
+    <div class="intro-caption-wrap">
+      <div id="intro-eyebrow" class="intro-eyebrow">NEW KINGDOM EGYPT • 1279 BCE</div>
+      <div id="intro-caption" class="intro-caption">Thebes gleams beneath the golden eye of Ra...</div>
+    </div>
+    <div class="intro-skip-hint">Press <kbd>SPACE</kbd> or <kbd>ESC</kbd> to skip intro</div>
+    <div class="letterbox-bar bottom"></div>
+  </div>
+
+  <!-- In-Game HUD -->
+  <div id="hud" class="hidden">
+    <!-- Top Left: Health, Energy, Wanted Level, District -->
+    <div class="hud-top-left">
+      <div class="portrait-ring">
+        <span class="cat-glyph">𓃠</span>
+      </div>
+      <div class="stats-stack">
+        <div class="stat-row">
+          <span class="stat-label">LIVES</span>
+          <div class="bar-track hp-track"><div id="hud-hp-bar" class="bar-fill hp-fill"></div></div>
+          <span id="hud-hp-text" class="stat-val">100</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">SUN</span>
+          <div class="bar-track sun-track"><div id="hud-sun-bar" class="bar-fill sun-fill"></div></div>
+          <span id="hud-sun-text" class="stat-val">100</span>
+        </div>
+        <div class="district-line">
+          <span id="hud-district">GREAT TEMPLE PLAZA</span>
+          <span id="hud-time">☀ GOLDEN HOUR</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top Right: Deben (Gold), Dogs Banished, Wanted Eyes, Scarabs -->
+    <div class="hud-top-right">
+      <div class="wanted-row" id="hud-wanted" title="Anubis Wanted Heat">
+        <span class="eye" data-i="1">𓂀</span>
+        <span class="eye" data-i="2">𓂀</span>
+        <span class="eye" data-i="3">𓂀</span>
+        <span class="eye" data-i="4">𓂀</span>
+        <span class="eye" data-i="5">𓂀</span>
+      </div>
+      <div class="currency-row">
+        <span class="gold-icon">☥</span>
+        <span id="hud-deben">0</span>
+        <span class="currency-unit">DEBEN</span>
+      </div>
+      <div class="campaign-pill">
+        <span>DOGS BANISHED:</span>
+        <strong id="hud-dogs-banished">0 / 35</strong>
+      </div>
+      <div class="scarab-pill">
+        <span>𓆣 SCARABS:</span>
+        <strong id="hud-scarabs">0 / 20</strong>
+      </div>
+    </div>
+
+    <!-- Top Center: Mission Objective Banner -->
+    <div class="hud-top-center">
+      <div id="mission-tracker" class="mission-tracker hidden">
+        <div id="mission-title" class="mission-title">MISSION NAME</div>
+        <div id="mission-objective" class="mission-objective">Objective text...</div>
+        <div id="mission-sub" class="mission-sub"></div>
+      </div>
+      <div id="stunt-popup" class="stunt-popup hidden"></div>
+    </div>
+
+    <!-- Center Toast / Big GTA-style Banner (MISSION PASSED / PAW-STED / BANISHED) -->
+    <div id="big-banner" class="big-banner hidden">
+      <div id="big-banner-title" class="big-banner-title">MISSION PASSED!</div>
+      <div id="big-banner-sub" class="big-banner-sub">+250 DEBEN • RESPECT +</div>
+    </div>
+
+    <!-- Crosshair dot (subtle) -->
+    <div id="crosshair" class="crosshair"></div>
+
+    <!-- Bottom Left: GTA Circular Minimap Radar -->
+    <div class="hud-bottom-left">
+      <div class="minimap-frame">
+        <canvas id="minimap-canvas" width="184" height="184"></canvas>
+        <div class="minimap-compass" id="minimap-north">N</div>
+      </div>
+      <div class="minimap-legend">
+        <span class="leg"><i class="dot gold"></i>Mission</span>
+        <span class="leg"><i class="dot red"></i>Dog/Foe</span>
+        <span class="leg"><i class="dot cyan"></i>Nile-Tuk</span>
+        <span class="leg"><i class="dot green"></i>Activity</span>
+      </div>
+    </div>
+
+    <!-- Bottom Center: Contextual Interaction Prompt & Dialogue Subtitle -->
+    <div class="hud-bottom-center">
+      <div id="interact-prompt" class="interact-prompt hidden">Press <kbd>E</kbd> to interact</div>
+      <div id="subtitle-box" class="subtitle-box hidden"></div>
+    </div>
+
+    <!-- Bottom Right: Vehicle Speedometer / Controls Mini-bar -->
+    <div class="hud-bottom-right">
+      <div id="vehicle-hud" class="vehicle-hud hidden">
+        <div id="vehicle-name" class="vehicle-name">ROYAL NILE-TUK</div>
+        <div class="speed-readout"><span id="vehicle-speed">0</span> <small>CUBITS/S</small></div>
+        <div class="vehicle-hint"><kbd>SHIFT</kbd> Whip Boost • <kbd>H</kbd> Meow Horn • <kbd>E</kbd> Dismount</div>
+      </div>
+      <div class="quick-hints">
+        <span><kbd>LMB</kbd> Swipe</span>
+        <span><kbd>RMB</kbd> Sun-Hiss</span>
+        <span><kbd>Q</kbd> Tribute</span>
+        <span><kbd>B</kbd> Shop</span>
+        <span><kbd>M</kbd> Mute</span>
+        <span><kbd>Esc</kbd> Pause</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bazaar Upgrade Shop Modal -->
+  <div id="shop-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>𓋹 ROYAL BAZAAR OF BASTET</h2>
+        <button id="btn-close-shop" class="btn-icon">✕</button>
+      </div>
+      <p class="modal-desc">Spend your tribute <strong>Deben</strong> to empower your sacred feline form. Your balance: <strong id="shop-deben">0</strong> Deben.</p>
+      <div id="shop-items" class="shop-grid"></div>
+    </div>
+  </div>
+
+  <!-- Pause / Help Modal -->
+  <div id="pause-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>𓃠 GRAND CAT PAWTO — PAUSED</h2>
+        <button id="btn-resume" class="btn-icon">✕</button>
+      </div>
+      <div class="pause-grid">
+        <div>
+          <h3>Controls</h3>
+          <ul class="key-list">
+            <li><kbd>W A S D</kbd> Move cat / Steer Nile-Tuk</li>
+            <li><kbd>Mouse</kbd> Rotate camera (click canvas to lock pointer)</li>
+            <li><kbd>Space</kbd> Jump / Leap from vehicle</li>
+            <li><kbd>Shift</kbd> Sprint / Chariot Boost</li>
+            <li><kbd>LMB / J</kbd> 3-Hit Paw Claw Combo</li>
+            <li><kbd>RMB / K</kbd> Bastet Sun-Hiss AoE Blast</li>
+            <li><kbd>E / F</kbd> Commandeer Nile-Tuk / Start Mission / Shrine</li>
+            <li><kbd>Q</kbd> Royal Meow (Servants drop gold & fish!)</li>
+            <li><kbd>H</kbd> Sacred Sistrum Horn (in vehicle)</li>
+            <li><kbd>B</kbd> Open Royal Bazaar Upgrades</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Free Roam & Missions</h3>
+          <ul class="key-list">
+            <li><strong>Gold Ankh Beacons</strong>: Story Missions (4 handcrafted quests)</li>
+            <li><strong>Green Lotus Beacons</strong>: Nile Croc-Bop & Rooftop Parkour Time Trials</li>
+            <li><strong>Turquoise Shrine</strong>: Temple Pay-n-Purr (clears Wanted Heat & heals)</li>
+            <li><strong>Sandstone Ramps</strong>: Launch Nile-Tuks for Stunt Jump bonuses!</li>
+            <li><strong>Clay Amphorae</strong>: Smash jars for Deben & healing fish</li>
+            <li><strong>20 Golden Scarabs</strong>: Hidden across temples, roofs, docks & pyramids</li>
+          </ul>
+        </div>
+      </div>
+      <div class="pause-actions">
+        <button id="btn-resume-main" class="btn-pharaoh">RESUME GAME</button>
+        <button id="btn-replay-intro" class="btn-secondary">REPLAY 10s INTRO</button>
+        <button id="btn-reset-pos" class="btn-secondary">WARP TO TEMPLE PLAZA</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
